@@ -98,7 +98,7 @@ const SHAPES = [
  [[0,0],[0,1],[0,2],[1,2],[2,2]],[[0,0],[0,1],[1,1],[1,2],[2,2]],[[1,0],[0,1],[1,1],[2,1],[1,2]],
  [[0,1],[1,0],[1,1],[1,2],[1,3]],[[0,0],[1,0],[1,1],[1,2],[2,2]],[[1,0],[2,0],[0,1],[1,1],[1,2]]
 ];
-const COLORS = ["#e9524a","#f39c34","#f2c230","#9ccc3c","#2fb37a","#1fa3a8","#3b82d6","#5d5fd8","#9b59d0","#d659a8","#8b6b4a","#4f5d6b"];
+const COLORS = ["#e9524a","#f39c34","#f2c230","#ff8fab","#2fb37a","#1fa3a8","#3b82d6","#5d5fd8","#9b59d0","#d659a8","#8b6b4a","#4f5d6b"];
 const QCOL = ["rgba(255,255,255,.10)","rgba(0,0,0,.06)","rgba(0,0,0,.06)","rgba(255,255,255,.10)"];
 const QMARK = ["#ffd166","#7bdff2","#f7a1c4","#c3f07a"];
 
@@ -162,9 +162,19 @@ function layout(){
   cell=m.c;trayCell=m.tc;W=w;H=m.H;
   cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";cv.style.margin="0 auto";ctx.setTransform(dpr,0,0,dpr,0,0);
   bx=0;by=0;trayY=cell*8+14;
-  traySlots=[];
-  for(let p=0;p<12;p++){const r=Math.floor(p/6),c=p%6;traySlots.push({x:c*m.slotW,y:trayY+r*m.slotH,w:m.slotW,h:m.slotH});}
+  layoutTray();
   draw();
+}
+// Tray: the fewer pieces are left, the bigger they are drawn.
+function layoutTray(){
+  const free=[];for(let p=0;p<12;p++)if(!placed[p])free.push(p);
+  traySlots=new Array(12).fill(null);const n=free.length;if(!n)return;
+  const th=H-trayY;let best=null;
+  for(let c=1;c<=Math.min(n,6);c++){const r=Math.ceil(n/c);if(r>2)continue;
+    const sw=W/c,sh=th/r,sz=Math.min(Math.min(sw,sh)/5.4,cell*.62);
+    if(!best||sz>best.sz)best={c,sw,sh,sz};}
+  trayCell=best.sz;
+  free.forEach((p,i)=>{const r=Math.floor(i/best.c),c=i%best.c;traySlots[p]={x:c*best.sw,y:trayY+r*best.sh,w:best.sw,h:best.sh};});
 }
 function ball(x,y,r,col,ring){
   const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);
@@ -208,7 +218,8 @@ function draw(){
   if(hintCell){ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.setLineDash([6,5]);for(const k of hintCell){ctx.beginPath();ctx.arc((k%8+.5)*cell,((k>>3)+.5)*cell,cell*.47,0,Math.PI*2);ctx.stroke();}ctx.setLineDash([]);}
   // tray
   ctx.fillStyle="#fff";roundRect(0,trayY-4,W,H-trayY+4,16);ctx.fill();
-  for(let p=0;p<12;p++){const s=traySlots[p];
+  if(!drag)layoutTray();
+  for(let p=0;p<12;p++){const s=traySlots[p];if(!s)continue;
     if(selected===p&&!placed[p]){ctx.fillStyle="#eef5e6";roundRect(s.x+3,s.y+3,s.w-6,s.h-6,10);ctx.fill();}
     if(placed[p]||(drag&&drag.p===p))continue;
     const o=orient(SHAPES[p],pieceOri[p].rot,pieceOri[p].flip);
@@ -236,7 +247,7 @@ cv.addEventListener("pointerdown",e=>{const{x,y}=pos(e);if(won)return;
   let p=-1,fromBoard=false,ox=0,oy=0;
   if(y<cell*8){const k=Math.floor(y/cell)*8+Math.floor(x/cell);placed.forEach((pl,i)=>{if(pl&&pl.cells.includes(k))p=i;});
     if(p>=0){if(placed[p].fixed){flash("Dieses Teil gehört zur Aufgabe.");return;}fromBoard=true;}}
-  else{for(let i=0;i<12;i++){const s=traySlots[i];if(!placed[i]&&x>=s.x&&x<s.x+s.w&&y>=s.y&&y<s.y+s.h)p=i;}}
+  else{for(let i=0;i<12;i++){const s=traySlots[i];if(s&&!placed[i]&&x>=s.x&&x<s.x+s.w&&y>=s.y&&y<s.y+s.h)p=i;}}
   if(p<0)return;
   cv.setPointerCapture(e.pointerId);const wasSel=(selected===p);selected=p;hintCell=null;
   let cells;
