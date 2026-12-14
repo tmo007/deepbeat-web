@@ -4,6 +4,7 @@
 <meta name="description" content="deepbeat – Spiele und Projekte von Thomas Mootz. Jetzt: BrainBolo12, das Knobelspiel mit 12 Kugelketten.">
 <link rel="stylesheet" href="style.css">
 <style>
+.facts span{display:block;font-size:15px;line-height:1.35;hyphens:auto;overflow-wrap:break-word}
 .hero{background:var(--green);color:var(--ink);border-radius:26px;padding:28px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .hero p{margin:0 0 18px;font-size:18px}
 .btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;padding:13px 22px;border-radius:14px;font-weight:600}
@@ -15,12 +16,13 @@
 .facts b{display:block;font-size:22px}
 </style></head>
 <body><main>
-<p style="margin:0;color:var(--muted);font-weight:600">deepbeat</p>
+<div style="display:flex;justify-content:space-between;align-items:center"><p style="margin:0;color:var(--muted);font-weight:600">deepbeat</p>
+<select id="lang" aria-label="Language" style="border:1px solid #dfe5d6;background:#fff;border-radius:999px;height:36px;padding:0 10px;font-size:14px"></select></div>
 <section class="hero">
   <div>
     <h1>BrainBolo12</h1>
-    <p>Lege alle 12 Kugelketten so aufs 8×8-Brett, dass kein Feld frei bleibt. Vier Blocker machen jede Runde neu, und jede Aufgabe ist garantiert lösbar.</p>
-    <a class="btn" href="brainbolo12/">Jetzt kostenlos spielen</a>
+    <p id="lead">Lege alle 12 Kugelketten so aufs 8×8-Brett, dass kein Feld frei bleibt. Vier Blocker machen jede Runde neu, und jede Aufgabe ist garantiert lösbar.</p>
+    <a class="btn" id="cta" href="brainbolo12/">Jetzt kostenlos spielen</a>
   </div>
   <div class="x" aria-hidden="true">
     <span></span><i style="background:#e9524a"></i><span></span>
@@ -29,11 +31,25 @@
   </div>
 </section>
 <div class="facts">
-  <div><b>12</b>Kugelketten</div>
-  <div><b>65.536</b>Blocker-Stellungen</div>
-  <div><b>100 %</b>lösbar</div>
+  <div><b>12</b><span id="f1">Kugelketten</span></div>
+  <div><b id="f2n">65.536</b><span id="f2">Blocker-Stellungen</span></div>
+  <div><b>100 %</b><span id="f3">lösbar</span></div>
 </div>
-<p style="margin-top:22px">Läuft im Browser auf Handy, Tablet und PC, ohne Anmeldung und ohne Werbung. Die Android-App folgt bald bei Google Play.</p>
+<p id="note" style="margin-top:22px">Läuft im Browser auf Handy, Tablet und PC, ohne Anmeldung und ohne Werbung. Die Android-App folgt bald bei Google Play.</p>
 </main>
-<footer>© 2026 Thomas Mootz · <a href="impressum.html">Impressum</a> · <a href="brainbolo12/datenschutz.html">Datenschutz</a></footer>
+<footer>© 2026 Thomas Mootz · <a href="impressum.html" id="imp">Impressum</a> · <a href="brainbolo12/datenschutz.html" id="priv">Datenschutz</a></footer>
+<script>
+{
+const T={"de": {"lead": "Lege alle 12 Kugelketten so aufs 8×8-Brett, dass kein Feld frei bleibt. Vier Blocker machen jede Runde neu, und jede Aufgabe ist garantiert lösbar.", "cta": "Jetzt kostenlos spielen", "f1": "Kugelketten", "f2n": "65.536", "f2": "Blocker-Stellungen", "f3": "lösbar", "note": "Läuft im Browser auf Handy, Tablet und PC, ohne Anmeldung und ohne Werbung. Die Android-App folgt bald bei Google Play.", "imp": "Impressum", "priv": "Datenschutz"}, "en": {"lead": "Place all 12 ball chains on the 8×8 board so that no square stays empty. Four blockers make every round new, and every puzzle is guaranteed solvable.", "cta": "Play now for free", "f1": "ball chains", "f2n": "65,536", "f2": "blocker positions", "f3": "solvable", "note": "Runs in the browser on phone, tablet and PC, with no sign-up and no ads. The Android app is coming soon to Google Play.", "imp": "Legal notice", "priv": "Privacy"}, "fr": {"lead": "Placez les 12 chaînes de billes sur le plateau 8×8 sans laisser aucune case vide. Quatre bloqueurs renouvellent chaque partie, et chaque défi a forcément une solution.", "cta": "Jouer gratuitement", "f1": "chaînes de billes", "f2n": "65 536", "f2": "positions de bloqueurs", "f3": "avec solution", "note": "Fonctionne dans le navigateur sur téléphone, tablette et PC, sans inscription ni publicité. L’application Android arrive bientôt sur Google Play.", "imp": "Mentions légales", "priv": "Confidentialité"}, "it": {"lead": "Posiziona tutte e 12 le catene di sfere sul tabellone 8×8 senza lasciare caselle vuote. Quattro blocchi rendono ogni partita nuova, e ogni sfida ha sempre una soluzione.", "cta": "Gioca gratis", "f1": "catene di sfere", "f2n": "65.536", "f2": "posizioni dei blocchi", "f3": "risolvibile", "note": "Funziona nel browser su smartphone, tablet e PC, senza registrazione e senza pubblicità. L’app Android arriverà presto su Google Play.", "imp": "Note legali", "priv": "Privacy"}, "es": {"lead": "Coloca las 12 cadenas de bolas en el tablero de 8×8 sin dejar ninguna casilla libre. Cuatro bloqueadores hacen que cada partida sea nueva, y cada reto tiene solución garantizada.", "cta": "Jugar gratis", "f1": "cadenas de bolas", "f2n": "65.536", "f2": "posiciones de bloqueadores", "f3": "con solución", "note": "Funciona en el navegador del móvil, la tableta y el PC, sin registro y sin anuncios. La app para Android llegará pronto a Google Play.", "imp": "Aviso legal", "priv": "Privacidad"}, "nl": {"lead": "Leg alle 12 balletjesketens zo op het 8×8-bord dat er geen vakje vrij blijft. Vier blokkers maken elke ronde nieuw, en elke puzzel is gegarandeerd oplosbaar.", "cta": "Nu gratis spelen", "f1": "balletjesketens", "f2n": "65.536", "f2": "blokkerstanden", "f3": "oplosbaar", "note": "Werkt in de browser op telefoon, tablet en pc, zonder account en zonder reclame. De Android-app komt binnenkort naar Google Play.", "imp": "Colofon", "priv": "Privacy"}, "pl": {"lead": "Ułóż wszystkie 12 łańcuszków kulek na planszy 8×8 tak, aby żadne pole nie zostało puste. Cztery blokady sprawiają, że każda runda jest inna, a każde zadanie na pewno ma rozwiązanie.", "cta": "Graj za darmo", "f1": "łańcuszków kulek", "f2n": "65 536", "f2": "ustawień blokad", "f3": "do rozwiązania", "note": "Działa w przeglądarce na telefonie, tablecie i komputerze, bez rejestracji i bez reklam. Aplikacja na Androida wkrótce w Google Play.", "imp": "Nota prawna", "priv": "Prywatność"}, "sv": {"lead": "Lägg alla 12 kulkedjor på 8×8-brädet så att ingen ruta blir tom. Fyra hinder gör varje omgång ny, och varje pussel har garanterat en lösning.", "cta": "Spela gratis nu", "f1": "kulkedjor", "f2n": "65 536", "f2": "hinderpositioner", "f3": "lösbart", "note": "Fungerar i webbläsaren på mobil, surfplatta och dator, utan konto och utan reklam. Android-appen kommer snart till Google Play.", "imp": "Juridisk information", "priv": "Integritet"}};
+const codes=Object.keys(T);
+let lang=null;try{lang=localStorage.getItem("bbt_lang");}catch(e){}
+if(!T[lang]){lang="en";for(const c of (navigator.languages||[navigator.language||""])){const k=(c||"").slice(0,2).toLowerCase();if(T[k]){lang=k;break;}}}
+const sel=document.getElementById("lang");
+sel.innerHTML=codes.map(k=>'<option value="'+k+'">'+k.toUpperCase()+'</option>').join("");
+function apply(){const t=T[lang];document.documentElement.lang=lang;sel.value=lang;
+  for(const id of ["lead","cta","f1","f2n","f2","f3","note","imp","priv"])document.getElementById(id).textContent=t[id];}
+sel.onchange=()=>{lang=sel.value;try{localStorage.setItem("bbt_lang",lang);}catch(e){}apply();};
+apply();
+}
+</script>
 </body></html>
