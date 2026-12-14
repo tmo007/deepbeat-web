@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>BrainBolo12</title>
+<meta name="theme-color" content="#f4f6ef">
+<meta name="description" content="BrainBolo12 – Logik-Legespiel: 12 Kugelketten, 64 Felder, 4 Blocker. Jede Aufgabe ist garantiert lösbar. Kostenlos im Browser spielen.">
+<meta property="og:title" content="BrainBolo12 – das Knobelspiel mit 12 Kugelketten">
+<meta property="og:description" content="12 Teile, 64 Felder, immer lösbar. Kostenlos im Browser spielen.">
+<style>
+:root{
+  --bg:#f4f6ef; --ink:#1f2a1c; --muted:#6b7566; --board:#8cc63f; --board-dark:#6fa52a;
+  --hole:#5d8f22; --card:#ffffff; --accent:#2f6b1e; --line:#dfe5d6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;touch-action:manipulation}
+body{overscroll-behavior:none}
+.wrap{max-width:520px;margin:0 auto;padding:12px 12px 28px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+h1{font-size:20px;margin:0;letter-spacing:.2px}
+h1 .tw{color:var(--accent)}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.help{position:fixed;inset:0;background:rgba(20,30,15,.5);display:none;align-items:center;justify-content:center;z-index:11;padding:16px}
+.help .card{background:#fff;border-radius:20px;padding:20px;max-width:380px;max-height:90vh;overflow:auto;line-height:1.5;font-size:15px}
+.help h2{margin:0 0 8px;font-size:20px}.help ol{padding-left:20px;margin:8px 0 14px}.help li{margin-bottom:6px}
+.best{font-size:12px;color:var(--muted);text-align:right;margin-top:2px}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;width:34px;height:34px;font-size:16px;font-weight:700;color:var(--accent);cursor:pointer}
+.timer{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+.levels{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.levels::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.status{min-height:22px;font-size:14px;color:var(--muted);margin:8px 2px 6px}
+.status b{color:var(--ink)}
+.boardbox{position:relative;background:var(--board);border-radius:22px;padding:10px;box-shadow:inset 0 -4px 0 var(--board-dark),0 2px 10px rgba(0,0,0,.08)}
+canvas{display:block;touch-action:none}
+.tools{display:flex;gap:8px;margin:10px 0 6px}
+.btn{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 6px;font-size:14px;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn:disabled{opacity:.4}
+.tray{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px}
+.hint{font-size:12px;color:var(--muted);margin:8px 2px 0;line-height:1.45}
+.win{position:fixed;inset:0;background:rgba(20,30,15,.45);display:none;align-items:center;justify-content:center;z-index:10}
+.win .card{background:#fff;border-radius:20px;padding:22px;max-width:300px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.win h2{margin:0 0 6px}
+.win p{margin:0 0 14px;color:var(--muted)}
+.modebar{display:flex;gap:6px;margin:8px 0 0}
+.seg{flex:1;text-align:center;border:1px solid var(--line);background:var(--card);padding:8px;border-radius:10px;font-size:13px;cursor:pointer}
+.seg.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>BrainBolo<span class="tw">12</span></h1>
+    <div style="display:flex;align-items:center;gap:10px"><div class="timer" id="timer">0:00</div><button class="iconbtn" id="helpb" aria-label="Anleitung">?</button></div>
+  </header>
+  <div class="levels" id="levels"></div>
+  <div class="modebar">
+    <div class="seg on" id="modePlay">Spielen</div>
+    <div class="seg" id="modeEdit">Blocker setzen</div>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="boardbox"><canvas id="cv"></canvas></div>
+  <div class="tools">
+    <button class="btn" id="rot" title="Drehen">⟳ Drehen</button>
+    <button class="btn" id="flip" title="Spiegeln">⇋ Spiegeln</button>
+    <button class="btn" id="hintb">💡 Tipp</button>
+  </div>
+  <div class="tools">
+    <button class="btn" id="reset">↺ Neu legen</button>
+    <button class="btn primary" id="newp">Neue Aufgabe</button>
+  </div>
+  <div class="best" id="best"></div>
+</div>
+<div class="help" id="help"><div class="card"><h2>So geht's</h2>
+<ol>
+<li>Lege alle 12 Kugelketten so aufs Brett, dass kein Feld frei bleibt.</li>
+<li>Teil aus der Ablage aufs Brett <b>ziehen</b>.</li>
+<li><b>Drehen:</b> Teil antippen, dann <b>nochmal antippen</b> – jedes Antippen dreht um 90°. <b>Spiegeln</b> per ⇋-Knopf. Das geht in der Ablage und auf dem Brett.</li>
+<li>Falsch gelegt? Teil einfach zurück in die Ablage ziehen.</li>
+<li>Teile mit weißen Punkten gehören zur Aufgabe und bleiben liegen.</li>
+<li><b>Blocker setzen:</b> Feld antippen, der Blocker dieses farbigen Viertels springt dorthin. So baust du eigene Aufgaben.</li>
+</ol>
+<p style="margin:0 0 14px;color:#6b7566">Jede Blocker-Stellung ist lösbar: Alle 65.536 Möglichkeiten wurden per Computer geprüft. Hängst du fest, hilft der Tipp.</p>
+<button class="btn primary" id="helpok" style="width:100%">Los geht's</button>
+<p style="margin:12px 0 0;font-size:12px;color:#6b7566;text-align:center">BrainBolo12 · © 2026 Thomas Mootz · Alle Rechte vorbehalten<br><a href="../impressum.html" style="color:#6b7566">Impressum</a> · <a href="datenschutz.html" style="color:#6b7566">Datenschutz</a></p></div></div>
+<div class="win" id="win"><div class="card"><h2>Geschafft! 🎉</h2><p id="wintext"></p><button class="btn primary" id="again">Nächste Aufgabe</button></div></div>
+
+<script>
+// ---------- Piece definitions (12 free pentominoes) ----------
+const NAMES = "ILNPTUVWXYZF".split("");
+const SHAPES = [
+ [[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,0],[0,1],[0,2],[0,3],[1,3]],[[0,0],[1,0],[1,1],[2,1],[3,1]],
+ [[0,0],[1,0],[0,1],[1,1],[0,2]],[[0,0],[1,0],[2,0],[1,1],[1,2]],[[0,0],[2,0],[0,1],[1,1],[2,1]],
+ [[0,0],[0,1],[0,2],[1,2],[2,2]],[[0,0],[0,1],[1,1],[1,2],[2,2]],[[1,0],[0,1],[1,1],[2,1],[1,2]],
+ [[0,1],[1,0],[1,1],[1,2],[1,3]],[[0,0],[1,0],[1,1],[1,2],[2,2]],[[1,0],[2,0],[0,1],[1,1],[1,2]]
+];
+const COLORS = ["#e9524a","#f39c34","#f2c230","#9ccc3c","#2fb37a","#1fa3a8","#3b82d6","#5d5fd8","#9b59d0","#d659a8","#8b6b4a","#4f5d6b"];
+const QCOL = ["rgba(255,255,255,.10)","rgba(0,0,0,.06)","rgba(0,0,0,.06)","rgba(255,255,255,.10)"];
+const QMARK = ["#ffd166","#7bdff2","#f7a1c4","#c3f07a"];
+
+function norm(cells){let mx=Math.min(...cells.map(c=>c[0])),my=Math.min(...cells.map(c=>c[1]));
+  return cells.map(c=>[c[0]-mx,c[1]-my]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);}
+function orient(cells,rot,flip){let c=cells.map(([x,y])=>[flip?-x:x,y]);
+  for(let r=0;r<rot;r++)c=c.map(([x,y])=>[-y,x]);return norm(c);}
+// ---------- Solver ----------
+const ORIENTS = SHAPES.map(s=>{const seen=new Set(),out=[];for(let f=0;f<2;f++)for(let r=0;r<4;r++){const o=orient(s,r,f),k=JSON.stringify(o);if(!seen.has(k)){seen.add(k);out.push(o);}}return out;});
+// placements indexed by lowest (first in reading order) cell
+const BYLOW = Array.from({length:64},()=>Array.from({length:12},()=>[]));
+ORIENTS.forEach((os,p)=>os.forEach(o=>{const W=Math.max(...o.map(c=>c[0])),H=Math.max(...o.map(c=>c[1]));
+  for(let dy=0;dy+H<8;dy++)for(let dx=0;dx+W<8;dx++){const cells=o.map(([x,y])=>(y+dy)*8+x+dx);const low=Math.min(...cells);BYLOW[low][p].push(cells);}}));
+function shuffle(a,rnd){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function solve(filled,usedIn,rnd,cap=1,collect=true){ // filled: Uint8Array(64), usedIn: bool[12]
+  const f=Uint8Array.from(filled),used=usedIn.slice(),sol=new Array(12).fill(null);let count=0,first=null;
+  const order=[...Array(12).keys()];
+  function rec(){
+    let c=-1;for(let i=0;i<64;i++)if(!f[i]){c=i;break;}
+    if(c<0){count++;if(!first)first=sol.slice();return count>=cap;}
+    const ps=rnd?shuffle(order.slice(),rnd):order;
+    for(const p of ps){if(used[p])continue;const list=BYLOW[c][p];
+      for(const cells of list){let ok=true;for(const k of cells)if(f[k]){ok=false;break;}if(!ok)continue;
+        for(const k of cells)f[k]=1;used[p]=true;sol[p]=cells;
+        const stop=rec();
+        for(const k of cells)f[k]=0;used[p]=false;sol[p]=null;
+        if(stop)return true;}}
+    return false;}
+  rec();return {count,first};
+}
+// ---------- RNG ----------
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+// Hard blocker sets (fewest solutions in computer sample), quadrant-local index 0..15 each
+const HARD = [[11,12,7,0],[8,7,4,7],[7,8,11,4],[10,10,3,5],[10,12,10,5],[2,1,3,0],[3,11,15,8],[14,1,14,13],[8,5,3,5],[13,1,0,9],[6,15,14,2],[12,15,14,13],[8,7,4,13],[9,9,5,5],[9,0,14,13],[2,14,4,0],[15,1,3,4],[14,5,3,4],[2,14,5,1],[13,12,0,13],[15,8,5,6],[15,1,4,7],[14,1,3,4],[15,5,6,6],[9,9,10,0],[13,1,0,6],[1,11,1,7],[4,13,7,0],[7,11,14,13],[8,14,4,13]];
+const LEVELS = [
+ {id:"starter",name:"Starter",pre:8,desc:"8 Teile liegen schon, 4 fehlen"},
+ {id:"junior",name:"Junior",pre:6,desc:"6 Teile liegen schon, 6 fehlen"},
+ {id:"profi",name:"Profi",pre:3,desc:"3 Teile liegen schon, 9 fehlen"},
+ {id:"experte",name:"Experte",pre:0,desc:"Alle 12 Teile selbst legen"},
+ {id:"meister",name:"Meister",pre:0,hard:true,desc:"Alle 12 Teile, besonders knappe Blocker-Stellung"}
+];
+// ---------- State ----------
+let level=LEVELS[1], mode="play";
+let blockers=[0,0,0,0];     // quadrant-local index
+let placed=new Array(12).fill(null); // {cells, rot, flip, fixed}
+let pieceOri=SHAPES.map(()=>({rot:0,flip:false}));
+let selected=-1, t0=Date.now(), timerOn=true, won=false, hintCell=null;
+const qcell=(q,i)=>((q>>1)*4+(i>>2))*8+(q&1)*4+(i&3);
+const blockerCells=()=>blockers.map((b,q)=>qcell(q,b));
+
+// ---------- Canvas layout ----------
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+let W,H,cell,bx,by,trayY,trayCell,traySlots=[],dpr;
+function layout(){
+  dpr=window.devicePixelRatio||1;let w=cv.parentElement.clientWidth-20;
+  const calc=w=>{const c=w/8,slotW=w/6,tc=Math.min(c*.32,slotW/5.15),slotH=tc*5.8;return{c,tc,slotW,slotH,H:c*8+14+2*slotH};};
+  let m=calc(w);
+  const other=document.querySelector('.wrap').offsetHeight-(cv.offsetHeight||0);
+  const avail=window.innerHeight-other-6;
+  if(m.H>avail&&avail>200){w=w*avail/m.H;m=calc(w);}
+  cell=m.c;trayCell=m.tc;W=w;H=m.H;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";cv.style.margin="0 auto";ctx.setTransform(dpr,0,0,dpr,0,0);
+  bx=0;by=0;trayY=cell*8+14;
+  traySlots=[];
+  for(let p=0;p<12;p++){const r=Math.floor(p/6),c=p%6;traySlots.push({x:c*m.slotW,y:trayY+r*m.slotH,w:m.slotW,h:m.slotH});}
+  draw();
+}
+function ball(x,y,r,col,ring){
+  const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);
+  g.addColorStop(0,lighten(col,.45));g.addColorStop(.55,col);g.addColorStop(1,darken(col,.25));
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+  if(ring){ctx.lineWidth=2.5;ctx.strokeStyle=ring;ctx.stroke();}
+}
+function hex2rgb(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255];}
+function lighten(h,a){const[r,g,b]=hex2rgb(h);return`rgb(${r+(255-r)*a|0},${g+(255-g)*a|0},${b+(255-b)*a|0})`;}
+function darken(h,a){const[r,g,b]=hex2rgb(h);return`rgb(${r*(1-a)|0},${g*(1-a)|0},${b*(1-a)|0})`;}
+function drawPieceCells(cells,ox,oy,size,col,alpha=1,ring){
+  ctx.globalAlpha=alpha;
+  // bridges between neighbouring balls (like the moulded chains)
+  ctx.strokeStyle=darken(col,.05);ctx.lineWidth=size*.42;ctx.lineCap="round";
+  for(const a of cells)for(const b of cells){if((b[0]===a[0]+1&&b[1]===a[1])||(b[1]===a[1]+1&&b[0]===a[0])){
+    ctx.beginPath();ctx.moveTo(ox+(a[0]+.5)*size,oy+(a[1]+.5)*size);ctx.lineTo(ox+(b[0]+.5)*size,oy+(b[1]+.5)*size);ctx.stroke();}}
+  for(const c of cells)ball(ox+(c[0]+.5)*size,oy+(c[1]+.5)*size,size*.44,col,ring);
+  ctx.globalAlpha=1;
+}
+let drag=null; // {p, cells(oriented), gx, gy, fromBoard}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // quadrants
+  for(let q=0;q<4;q++){ctx.fillStyle=QCOL[q];const x=(q&1)*4*cell,y=(q>>1)*4*cell;roundRect(x+2,y+2,4*cell-4,4*cell-4,14);ctx.fill();}
+  const bc=blockerCells();
+  for(let i=0;i<64;i++){const x=(i%8+.5)*cell,y=((i>>3)+.5)*cell;
+    ctx.beginPath();ctx.arc(x,y,cell*.4,0,Math.PI*2);ctx.fillStyle="#5d8f22";ctx.fill();
+    ctx.beginPath();ctx.arc(x,y+1.5,cell*.36,0,Math.PI*2);ctx.fillStyle="#4c7a1a";ctx.fill();
+    if(mode==="edit"){const q=((i>>3)>=4?2:0)+((i%8)>=4?1:0);ctx.beginPath();ctx.arc(x,y,cell*.08,0,Math.PI*2);ctx.fillStyle=QMARK[q];ctx.fill();}
+  }
+  // blockers
+  bc.forEach((c,q)=>{const x=(c%8+.5)*cell,y=((c>>3)+.5)*cell;
+    ctx.beginPath();ctx.arc(x,y+2,cell*.42,0,Math.PI*2);ctx.fillStyle="#bfbfb4";ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,cell*.42,0,Math.PI*2);ctx.fillStyle="#f3f1ea";ctx.fill();
+    ctx.lineWidth=3;ctx.strokeStyle=QMARK[q];ctx.stroke();});
+  // placed pieces
+  placed.forEach((pl,p)=>{if(!pl||(drag&&drag.p===p))return;
+    const cells=pl.cells.map(k=>[k%8,k>>3]);drawPieceCells(cells,0,0,cell,COLORS[p],1,pl.fixed?"rgba(255,255,255,.9)":(selected===p?"#1f2a1c":null));
+    if(pl.fixed){for(const k of pl.cells){ctx.fillStyle="rgba(255,255,255,.85)";ctx.beginPath();ctx.arc((k%8+.5)*cell,((k>>3)+.5)*cell,cell*.07,0,Math.PI*2);ctx.fill();}}
+  });
+  if(hintCell){ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.setLineDash([6,5]);for(const k of hintCell){ctx.beginPath();ctx.arc((k%8+.5)*cell,((k>>3)+.5)*cell,cell*.47,0,Math.PI*2);ctx.stroke();}ctx.setLineDash([]);}
+  // tray
+  ctx.fillStyle="#fff";roundRect(0,trayY-4,W,H-trayY+4,16);ctx.fill();
+  for(let p=0;p<12;p++){const s=traySlots[p];
+    if(selected===p&&!placed[p]){ctx.fillStyle="#eef5e6";roundRect(s.x+3,s.y+3,s.w-6,s.h-6,10);ctx.fill();}
+    if(placed[p]||(drag&&drag.p===p))continue;
+    const o=orient(SHAPES[p],pieceOri[p].rot,pieceOri[p].flip);
+    const w=(Math.max(...o.map(c=>c[0]))+1)*trayCell,h=(Math.max(...o.map(c=>c[1]))+1)*trayCell;
+    drawPieceCells(o,s.x+(s.w-w)/2,s.y+(s.h-h)/2,trayCell,COLORS[p]);
+  }
+  // dragged piece
+  if(drag){const size=cell;const snap=snapOf(drag);
+    if(snap&&snap.ok)drawPieceCells(snap.cells.map(k=>[k%8,k>>3]),0,0,cell,COLORS[drag.p],.35);
+    drawPieceCells(drag.cells,drag.gx,drag.gy,size,COLORS[drag.p],.92);}
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function occupied(except){const f=new Uint8Array(64);blockerCells().forEach(c=>f[c]=1);placed.forEach((pl,p)=>{if(pl&&p!==except)pl.cells.forEach(k=>f[k]=1);});return f;}
+function snapOf(d){const gx=Math.round(d.gx/cell),gy=Math.round(d.gy/cell);
+  const cells=d.cells.map(([x,y])=>(y+gy)*8+x+gx);
+  const inb=d.cells.every(([x,y])=>x+gx>=0&&x+gx<8&&y+gy>=0&&y+gy<8);
+  if(!inb||d.gy>cell*8-cell*.3)return null;const f=occupied(d.p);return{cells,ok:cells.every(k=>!f[k])};}
+// ---------- Pointer interaction ----------
+function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+let down=null;
+cv.addEventListener("pointerdown",e=>{const{x,y}=pos(e);if(won)return;
+  if(mode==="edit"&&y<cell*8){const cx=Math.floor(x/cell),cy=Math.floor(y/cell);const q=(cy>=4?2:0)+(cx>=4?1:0);
+    blockers[q]=(cy%4)*4+(cx%4);placed=placed.map(pl=>pl&&!pl.cells.some(k=>blockerCells().includes(k))?pl:null);
+    placed.forEach((pl,p)=>{if(pl)pl.fixed=false;});hintCell=null;updateStatus();draw();return;}
+  let p=-1,fromBoard=false,ox=0,oy=0;
+  if(y<cell*8){const k=Math.floor(y/cell)*8+Math.floor(x/cell);placed.forEach((pl,i)=>{if(pl&&pl.cells.includes(k))p=i;});
+    if(p>=0){if(placed[p].fixed){flash("Dieses Teil gehört zur Aufgabe.");return;}fromBoard=true;}}
+  else{for(let i=0;i<12;i++){const s=traySlots[i];if(!placed[i]&&x>=s.x&&x<s.x+s.w&&y>=s.y&&y<s.y+s.h)p=i;}}
+  if(p<0)return;
+  cv.setPointerCapture(e.pointerId);const wasSel=(selected===p);selected=p;hintCell=null;
+  let cells;
+  if(fromBoard){const pl=placed[p];const mx=Math.min(...pl.cells.map(k=>k%8)),my=Math.min(...pl.cells.map(k=>k>>3));
+    cells=pl.cells.map(k=>[k%8-mx,(k>>3)-my]);ox=x-mx*cell;oy=y-my*cell;}
+  else{cells=orient(SHAPES[p],pieceOri[p].rot,pieceOri[p].flip);const w=(Math.max(...cells.map(c=>c[0]))+1)*cell,h=(Math.max(...cells.map(c=>c[1]))+1)*cell;ox=w/2;oy=h+cell*.4;}
+  down={p,fromBoard,ox,oy,sx:x,sy:y,cells,moved:false,wasSel};syncButtons();draw();
+});
+cv.addEventListener("pointermove",e=>{if(!down)return;const{x,y}=pos(e);
+  if(!down.moved&&Math.hypot(x-down.sx,y-down.sy)<6)return;
+  if(!down.moved){down.moved=true;
+    if(down.fromBoard){const pl=placed[down.p];pieceOri[down.p]={rot:pl.rot,flip:pl.flip};}
+    drag={p:down.p,cells:down.cells,gx:0,gy:0};}
+  drag.gx=x-down.ox;drag.gy=y-down.oy;draw();});
+cv.addEventListener("pointerup",e=>{if(!down)return;
+  if(drag){const s=snapOf(drag);
+    if(s&&s.ok){const o=pieceOri[drag.p];placed[drag.p]={cells:s.cells,rot:o.rot,flip:o.flip,fixed:false};}
+    else placed[drag.p]=null; // back to tray
+    drag=null;checkWin();down=null;updateStatus();draw();return;}
+  // plain tap (no drag): 2nd tap on the selected piece rotates it
+  const d=down;down=null;
+  if(d.wasSel){transformSelected("rot");}
+  else{updateStatus();draw();flash(`Teil <b>${NAMES[d.p]}</b> gewählt: <b>nochmal antippen = drehen</b>, ⇋ = spiegeln, ziehen = legen.`);}
+});
+cv.addEventListener("pointercancel",()=>{down=null;drag=null;draw();});
+function transformSelected(kind){if(selected<0){flash("Erst ein Teil antippen.");return;}
+  const p=selected,o=pieceOri[p];
+  if(kind==="rot")o.rot=(o.rot+1)%4;else{o.flip=!o.flip;}
+  if(placed[p]&&!placed[p].fixed){ // re-place on board around same anchor if possible
+    const pl=placed[p],mx=Math.min(...pl.cells.map(k=>k%8)),my=Math.min(...pl.cells.map(k=>k>>3));
+    const cells=orient(SHAPES[p],o.rot,o.flip);const f=occupied(p);
+    let ok=null;for(const[dx,dy]of[[0,0],[-1,0],[0,-1],[1,0],[0,1],[-1,-1],[1,-1],[-1,1],[1,1],[-2,0],[0,-2]]){
+      const cs=cells.map(([x,y])=>[x+mx+dx,y+my+dy]);if(cs.every(([x,y])=>x>=0&&x<8&&y>=0&&y<8&&!f[y*8+x])){ok=cs.map(([x,y])=>y*8+x);break;}}
+    placed[p]=ok?{cells:ok,rot:o.rot,flip:o.flip,fixed:false}:null;}
+  hintCell=null;updateStatus();draw();}
+document.getElementById("rot").onclick=()=>transformSelected("rot");
+document.getElementById("flip").onclick=()=>transformSelected("flip");
+// ---------- Hint ----------
+document.getElementById("hintb").onclick=()=>{
+  if(won)return;const f=occupied(-1);const used=placed.map(Boolean);
+  const r=solve(f,used,mulberry(Date.now()),1);
+  if(!r.first){flash("So geht es nicht weiter: Mindestens ein gelegtes Teil liegt falsch. Nimm zuletzt gelegte Teile zurück.");return;}
+  // reveal one missing piece: the one covering the first empty cell
+  let first=-1;for(let i=0;i<64;i++)if(!f[i]){first=i;break;}
+  let p=r.first.findIndex(c=>c&&c.includes(first));
+  hintCell=r.first[p];selected=p;
+  flash(`Tipp: Das markierte Feld gehört zu Teil <b>${NAMES[p]}</b>. Die gestrichelten Felder zeigen, wo es hin kann.`);draw();};
+// ---------- Puzzle generation ----------
+function newPuzzle(keepBlockers){
+  const rnd=mulberry((Math.random()*1e9)|0);
+  if(!keepBlockers){blockers=level.hard?HARD[Math.floor(rnd()*HARD.length)].slice():[0,1,2,3].map(()=>Math.floor(rnd()*16));}
+  placed=new Array(12).fill(null);
+  const f=new Uint8Array(64);blockerCells().forEach(c=>f[c]=1);
+  const r=solve(f,new Array(12).fill(false),rnd,1);
+  const order=shuffle([...Array(12).keys()],rnd);
+  for(let i=0;i<level.pre;i++){const p=order[i];placed[p]={cells:r.first[p],rot:0,flip:false,fixed:true};}
+  pieceOri=SHAPES.map(()=>({rot:Math.floor(rnd()*4),flip:rnd()<.5}));
+  selected=-1;hintCell=null;won=false;t0=Date.now();timerOn=true;updateStatus();showBest();draw();
+}
+function resetPieces(){placed=placed.map(pl=>pl&&pl.fixed?pl:null);selected=-1;hintCell=null;won=false;updateStatus();draw();}
+document.getElementById("reset").onclick=resetPieces;
+document.getElementById("newp").onclick=()=>newPuzzle(false);
+document.getElementById("again").onclick=()=>{document.getElementById("win").style.display="none";newPuzzle(false);};
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+function getBest(){try{return JSON.parse(localStorage.getItem("bbt_best")||"{}");}catch(e){return{};}}
+function showBest(){const b=getBest()[level.id];document.getElementById("best").textContent=b?`Bestzeit ${level.name}: ${fmt(b)} min`:"";}
+function checkWin(){if(placed.every(Boolean)){won=true;timerOn=false;
+  const s=Math.round((Date.now()-t0)/1000);let rec="";
+  if(mode==="play"){const b=getBest();if(!b[level.id]||s<b[level.id]){b[level.id]=s;rec=" Neue Bestzeit!";try{localStorage.setItem("bbt_best",JSON.stringify(b));}catch(e){}}showBest();}
+  document.getElementById("wintext").textContent=`${level.name} gelöst in ${fmt(s)} min.${rec}`;
+  setTimeout(()=>document.getElementById("win").style.display="flex",250);}}
+let flashT=null;
+function flash(html){const st=document.getElementById("status");st.innerHTML=html;clearTimeout(flashT);flashT=setTimeout(updateStatus,4500);}
+function syncButtons(){const on=selected>=0&&!(placed[selected]&&placed[selected].fixed);
+  document.getElementById("rot").disabled=!on;document.getElementById("flip").disabled=!on;}
+function updateStatus(){syncButtons();const n=placed.filter(Boolean).length;const st=document.getElementById("status");
+  st.innerHTML=mode==="edit"?"<b>Blocker setzen:</b> Feld antippen, dann zurück auf „Spielen“.":`<b>${level.name}</b> · ${level.desc} · ${n}/12 gelegt`;}
+// ---------- Levels & modes ----------
+const lv=document.getElementById("levels");
+LEVELS.forEach(L=>{const b=document.createElement("button");b.className="chip"+(L===level?" on":"");b.textContent=L.name;
+  b.onclick=()=>{level=L;[...lv.children].forEach(c=>c.classList.remove("on"));b.classList.add("on");newPuzzle(false);};lv.appendChild(b);});
+const mp=document.getElementById("modePlay"),me=document.getElementById("modeEdit");
+mp.onclick=()=>{if(mode==="play")return;mode="play";mp.classList.add("on");me.classList.remove("on");newPuzzle(true);};
+me.onclick=()=>{mode="edit";me.classList.add("on");mp.classList.remove("on");placed=new Array(12).fill(null);won=false;hintCell=null;selected=-1;updateStatus();draw();};
+setInterval(()=>{if(!timerOn)return;const s=Math.round((Date.now()-t0)/1000);document.getElementById("timer").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;},500);
+window.addEventListener("resize",layout);
+const help=document.getElementById("help");
+document.getElementById("helpb").onclick=()=>help.style.display="flex";
+document.getElementById("helpok").onclick=()=>{help.style.display="none";try{localStorage.setItem("bbt_seen","1");}catch(e){}};
+let seen=false;try{seen=!!localStorage.getItem("bbt_seen");}catch(e){}
+if(!seen)help.style.display="flex";
+layout();newPuzzle(false);
+</script>
+</body>
+</html>

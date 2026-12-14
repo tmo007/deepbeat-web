@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deepbeat</title>
+<meta name="description" content="deepbeat – Spiele und Projekte von Thomas Mootz. Jetzt: BrainBolo12, das Knobelspiel mit 12 Kugelketten.">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{background:var(--green);color:var(--ink);border-radius:26px;padding:28px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.hero p{margin:0 0 18px;font-size:18px}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;padding:13px 22px;border-radius:14px;font-weight:600}
+.x{display:grid;grid-template-columns:repeat(3,34px);gap:6px}
+.x i{width:34px;height:34px;border-radius:50%;display:block}
+@media(max-width:560px){.hero{grid-template-columns:1fr}.x{order:-1}}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.facts div{background:#fff;border-radius:16px;padding:14px}
+.facts b{display:block;font-size:22px}
+</style></head>
+<body><main>
+<p style="margin:0;color:var(--muted);font-weight:600">deepbeat</p>
+<section class="hero">
+  <div>
+    <h1>BrainBolo12</h1>
+    <p>Lege alle 12 Kugelketten so aufs 8×8-Brett, dass kein Feld frei bleibt. Vier Blocker machen jede Runde neu, und jede Aufgabe ist garantiert lösbar.</p>
+    <a class="btn" href="brainbolo12/">Jetzt kostenlos spielen</a>
+  </div>
+  <div class="x" aria-hidden="true">
+    <span></span><i style="background:#e9524a"></i><span></span>
+    <i style="background:#3b82d6"></i><i style="background:#f2c230"></i><i style="background:#9b59d0"></i>
+    <span></span><i style="background:#f39c34"></i><span></span>
+  </div>
+</section>
+<div class="facts">
+  <div><b>12</b>Kugelketten</div>
+  <div><b>65.536</b>Blocker-Stellungen</div>
+  <div><b>100 %</b>lösbar</div>
+</div>
+<p style="margin-top:22px">Läuft im Browser auf Handy, Tablet und PC, ohne Anmeldung und ohne Werbung. Die Android-App folgt bald bei Google Play.</p>
+</main>
+<footer>© 2026 Thomas Mootz · <a href="impressum.html">Impressum</a> · <a href="brainbolo12/datenschutz.html">Datenschutz</a></footer>
+</body></html>
