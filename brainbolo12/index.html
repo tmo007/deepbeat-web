@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>BrainBolo12</title>
 <meta name="theme-color" content="#f4f6ef">
-<meta name="description" content="BrainBolo12 – Logik-Legespiel: 12 Kugelketten, 64 Felder, 4 Blocker. Jede Aufgabe ist garantiert lösbar. Kostenlos im Browser spielen.">
-<meta property="og:title" content="BrainBolo12 – das Knobelspiel mit 12 Kugelketten">
-<meta property="og:description" content="12 Teile, 64 Felder, immer lösbar. Kostenlos im Browser spielen.">
+<meta name="description" content="BrainBolo12 – logic puzzle: 12 ball chains, 64 squares, 4 blockers. Every puzzle is guaranteed solvable. Play free in your browser. DE · EN · FR · IT · ES · NL · PL · SV">
+<meta property="og:title" content="BrainBolo12">
+<meta property="og:description" content="12 pieces, 64 squares, always solvable. Play free in your browser.">
 <style>
 :root{
   --bg:#f4f6ef; --ink:#1f2a1c; --muted:#6b7566; --board:#8cc63f; --board-dark:#6fa52a;
@@ -55,7 +55,7 @@ canvas{display:block;touch-action:none}
 <div class="wrap">
   <header>
     <h1>BrainBolo<span class="tw">12</span></h1>
-    <div style="display:flex;align-items:center;gap:10px"><div class="timer" id="timer">0:00</div><button class="iconbtn" id="helpb" aria-label="Anleitung">?</button></div>
+    <div style="display:flex;align-items:center;gap:10px"><div class="timer" id="timer">0:00</div><select id="lang" aria-label="Language" style="border:1px solid var(--line);background:var(--card);border-radius:999px;height:34px;padding:0 8px;font-size:13px;color:var(--ink)"></select><button class="iconbtn" id="helpb" aria-label="Anleitung">?</button></div>
   </header>
   <div class="levels" id="levels"></div>
   <div class="modebar">
@@ -75,8 +75,8 @@ canvas{display:block;touch-action:none}
   </div>
   <div class="best" id="best"></div>
 </div>
-<div class="help" id="help"><div class="card"><h2>So geht's</h2>
-<ol>
+<div class="help" id="help"><div class="card"><h2 id="helph">So geht's</h2>
+<ol id="helpol">
 <li>Lege alle 12 Kugelketten so aufs Brett, dass kein Feld frei bleibt.</li>
 <li>Teil aus der Ablage aufs Brett <b>ziehen</b>.</li>
 <li><b>Drehen:</b> Teil antippen, dann <b>nochmal antippen</b> – jedes Antippen dreht um 90°. <b>Spiegeln</b> per ⇋-Knopf. Das geht in der Ablage und auf dem Brett.</li>
@@ -84,10 +84,10 @@ canvas{display:block;touch-action:none}
 <li>Teile mit weißen Punkten gehören zur Aufgabe und bleiben liegen.</li>
 <li><b>Blocker setzen:</b> Feld antippen, der Blocker dieses farbigen Viertels springt dorthin. So baust du eigene Aufgaben.</li>
 </ol>
-<p style="margin:0 0 14px;color:#6b7566">Jede Blocker-Stellung ist lösbar: Alle 65.536 Möglichkeiten wurden per Computer geprüft. Hängst du fest, hilft der Tipp.</p>
+<p id="helpnote" style="margin:0 0 14px;color:#6b7566">Jede Blocker-Stellung ist lösbar: Alle 65.536 Möglichkeiten wurden per Computer geprüft. Hängst du fest, hilft der Tipp.</p>
 <button class="btn primary" id="helpok" style="width:100%">Los geht's</button>
-<p style="margin:12px 0 0;font-size:12px;color:#6b7566;text-align:center">BrainBolo12 · © 2026 Thomas Mootz · Alle Rechte vorbehalten<br><a href="../impressum.html" style="color:#6b7566">Impressum</a> · <a href="datenschutz.html" style="color:#6b7566">Datenschutz</a></p></div></div>
-<div class="win" id="win"><div class="card"><h2>Geschafft! 🎉</h2><p id="wintext"></p><button class="btn primary" id="again">Nächste Aufgabe</button></div></div>
+<p style="margin:12px 0 0;font-size:12px;color:#6b7566;text-align:center">BrainBolo12 · © 2026 Thomas Mootz · <span id="rights">Alle Rechte vorbehalten</span><br><a href="../impressum.html" style="color:#6b7566">Impressum</a> · <a href="datenschutz.html" style="color:#6b7566">Datenschutz / Privacy</a></p></div></div>
+<div class="win" id="win"><div class="card"><h2 id="winh">Geschafft! 🎉</h2><p id="wintext"></p><button class="btn primary" id="again">Nächste Aufgabe</button></div></div>
 
 <script>
 // ---------- Piece definitions (12 free pentominoes) ----------
@@ -140,6 +140,16 @@ const LEVELS = [
  {id:"experte",name:"Experte",pre:0,desc:"Alle 12 Teile selbst legen"},
  {id:"meister",name:"Meister",pre:0,hard:true,desc:"Alle 12 Teile, besonders knappe Blocker-Stellung"}
 ];
+// ---------- i18n ----------
+const I18N = {"de": {"lv": ["Starter", "Junior", "Profi", "Experte", "Meister"], "lvd": ["8 Teile liegen schon, 4 fehlen", "6 Teile liegen schon, 6 fehlen", "3 Teile liegen schon, 9 fehlen", "Alle 12 Teile selbst legen", "Alle 12 Teile, besonders knappe Blocker-Stellung"], "mode_play": "Spielen", "mode_edit": "Blocker setzen", "rot": "⟳ Drehen", "flip": "⇋ Spiegeln", "hint": "💡 Tipp", "reset": "↺ Neu legen", "newp": "Neue Aufgabe", "aria_help": "Anleitung", "help_h": "So geht's", "help": ["Lege alle 12 Kugelketten so aufs Brett, dass kein Feld frei bleibt.", "Teil aus der Ablage aufs Brett <b>ziehen</b>.", "<b>Drehen:</b> Teil antippen, dann <b>nochmal antippen</b> – jedes Antippen dreht um 90°. <b>Spiegeln</b> per ⇋-Knopf. Das geht in der Ablage und auf dem Brett.", "Falsch gelegt? Teil einfach zurück in die Ablage ziehen.", "Teile mit weißen Punkten gehören zur Aufgabe und bleiben liegen.", "<b>Blocker setzen:</b> Feld antippen, der Blocker dieses farbigen Viertels springt dorthin. So baust du eigene Aufgaben."], "note": "Jede Blocker-Stellung ist lösbar: Alle 65.536 Möglichkeiten wurden per Computer geprüft. Hängst du fest, hilft der Tipp.", "ok": "Los geht's", "rights": "Alle Rechte vorbehalten", "win_h": "Geschafft! 🎉", "again": "Nächste Aufgabe", "fixed": "Dieses Teil gehört zur Aufgabe.", "picked": "Teil <b>{p}</b> gewählt: <b>nochmal antippen = drehen</b>, ⇋ = spiegeln, ziehen = legen.", "first": "Erst ein Teil antippen.", "stuck": "So geht es nicht weiter: Mindestens ein gelegtes Teil liegt falsch. Nimm zuletzt gelegte Teile zurück.", "hintmsg": "Tipp: Das markierte Feld gehört zu Teil <b>{p}</b>. Die gestrichelten Felder zeigen, wo es hin kann.", "best": "Bestzeit {lvl}: {t} min", "newbest": " Neue Bestzeit!", "solved": "{lvl} gelöst in {t} min.", "st_edit": "<b>Blocker setzen:</b> Feld antippen, dann zurück auf „Spielen“.", "st_play": "<b>{lvl}</b> · {desc} · {n}/12 gelegt"}, "en": {"lv": ["Starter", "Junior", "Pro", "Expert", "Master"], "lvd": ["8 pieces placed, 4 to go", "6 pieces placed, 6 to go", "3 pieces placed, 9 to go", "Place all 12 pieces yourself", "All 12 pieces, extra-tight blocker position"], "mode_play": "Play", "mode_edit": "Set blockers", "rot": "⟳ Rotate", "flip": "⇋ Flip", "hint": "💡 Hint", "reset": "↺ Restart", "newp": "New puzzle", "aria_help": "Instructions", "help_h": "How to play", "help": ["Place all 12 ball chains on the board so that no square is left empty.", "<b>Drag</b> a piece from the tray onto the board.", "<b>Rotate:</b> tap a piece, then <b>tap it again</b> – every tap turns it by 90°. <b>Flip</b> it with the ⇋ button. Works in the tray and on the board.", "Wrong spot? Just drag the piece back into the tray.", "Pieces with white dots belong to the puzzle and stay in place.", "<b>Set blockers:</b> tap a square and the blocker of that coloured quarter jumps there. That's how you build your own puzzles."], "note": "Every blocker position is solvable: all 65,536 possibilities were checked by computer. Stuck? The hint will help.", "ok": "Let's go", "rights": "All rights reserved", "win_h": "Solved! 🎉", "again": "Next puzzle", "fixed": "This piece belongs to the puzzle.", "picked": "Piece <b>{p}</b> selected: <b>tap again = rotate</b>, ⇋ = flip, drag = place.", "first": "Tap a piece first.", "stuck": "Dead end: at least one placed piece is in the wrong spot. Take back the last pieces you placed.", "hintmsg": "Hint: the marked square belongs to piece <b>{p}</b>. The dashed squares show where it goes.", "best": "Best time {lvl}: {t} min", "newbest": " New best time!", "solved": "{lvl} solved in {t} min.", "st_edit": "<b>Set blockers:</b> tap a square, then go back to “Play”.", "st_play": "<b>{lvl}</b> · {desc} · {n}/12 placed"}, "fr": {"lv": ["Débutant", "Junior", "Pro", "Expert", "Maître"], "lvd": ["8 pièces déjà posées, il en manque 4", "6 pièces déjà posées, il en manque 6", "3 pièces déjà posées, il en manque 9", "Posez vous-même les 12 pièces", "Les 12 pièces, bloqueurs très serrés"], "mode_play": "Jouer", "mode_edit": "Placer les bloqueurs", "rot": "⟳ Tourner", "flip": "⇋ Retourner", "hint": "💡 Indice", "reset": "↺ Recommencer", "newp": "Nouveau défi", "aria_help": "Règles", "help_h": "Comment jouer", "help": ["Placez les 12 chaînes de billes sur le plateau sans laisser aucune case vide.", "<b>Faites glisser</b> une pièce de la réserve sur le plateau.", "<b>Tourner :</b> touchez une pièce, puis <b>touchez-la encore</b> – chaque toucher la tourne de 90°. <b>Retournez-la</b> avec le bouton ⇋. Cela marche dans la réserve et sur le plateau.", "Mal placée ? Faites simplement glisser la pièce dans la réserve.", "Les pièces avec des points blancs font partie du défi et restent en place.", "<b>Placer les bloqueurs :</b> touchez une case et le bloqueur de ce quart coloré s'y déplace. Ainsi, vous créez vos propres défis."], "note": "Chaque position de bloqueurs a une solution : les 65 536 possibilités ont été vérifiées par ordinateur. Bloqué ? L'indice vous aide.", "ok": "C'est parti", "rights": "Tous droits réservés", "win_h": "Réussi ! 🎉", "again": "Défi suivant", "fixed": "Cette pièce fait partie du défi.", "picked": "Pièce <b>{p}</b> choisie : <b>toucher encore = tourner</b>, ⇋ = retourner, glisser = poser.", "first": "Touchez d'abord une pièce.", "stuck": "Impasse : au moins une pièce posée est mal placée. Reprenez les dernières pièces posées.", "hintmsg": "Indice : la case marquée appartient à la pièce <b>{p}</b>. Les cases en pointillés montrent où elle va.", "best": "Meilleur temps {lvl} : {t} min", "newbest": " Nouveau record !", "solved": "{lvl} réussi en {t} min.", "st_edit": "<b>Placer les bloqueurs :</b> touchez une case, puis revenez à « Jouer ».", "st_play": "<b>{lvl}</b> · {desc} · {n}/12 posées"}, "it": {"lv": ["Principiante", "Junior", "Pro", "Esperto", "Maestro"], "lvd": ["8 pezzi già posati, ne mancano 4", "6 pezzi già posati, ne mancano 6", "3 pezzi già posati, ne mancano 9", "Posiziona da solo tutti i 12 pezzi", "Tutti i 12 pezzi, blocchi molto stretti"], "mode_play": "Gioca", "mode_edit": "Posiziona blocchi", "rot": "⟳ Ruota", "flip": "⇋ Capovolgi", "hint": "💡 Aiuto", "reset": "↺ Ricomincia", "newp": "Nuova sfida", "aria_help": "Istruzioni", "help_h": "Come si gioca", "help": ["Posiziona tutte le 12 catene di sfere sul tabellone senza lasciare caselle vuote.", "<b>Trascina</b> un pezzo dal vassoio sul tabellone.", "<b>Ruotare:</b> tocca un pezzo, poi <b>toccalo di nuovo</b> – ogni tocco lo ruota di 90°. <b>Capovolgilo</b> con il pulsante ⇋. Funziona nel vassoio e sul tabellone.", "Posizione sbagliata? Trascina semplicemente il pezzo nel vassoio.", "I pezzi con i puntini bianchi fanno parte della sfida e restano al loro posto.", "<b>Posiziona blocchi:</b> tocca una casella e il blocco di quel quarto colorato si sposta lì. Così crei le tue sfide."], "note": "Ogni posizione dei blocchi è risolvibile: tutte le 65.536 possibilità sono state verificate al computer. Bloccato? L'aiuto ti dà una mano.", "ok": "Iniziamo", "rights": "Tutti i diritti riservati", "win_h": "Risolto! 🎉", "again": "Prossima sfida", "fixed": "Questo pezzo fa parte della sfida.", "picked": "Pezzo <b>{p}</b> selezionato: <b>tocca di nuovo = ruota</b>, ⇋ = capovolgi, trascina = posiziona.", "first": "Prima tocca un pezzo.", "stuck": "Vicolo cieco: almeno un pezzo posato è nel posto sbagliato. Togli gli ultimi pezzi posati.", "hintmsg": "Aiuto: la casella evidenziata appartiene al pezzo <b>{p}</b>. Le caselle tratteggiate mostrano dove va.", "best": "Record {lvl}: {t} min", "newbest": " Nuovo record!", "solved": "{lvl} risolto in {t} min.", "st_edit": "<b>Posiziona blocchi:</b> tocca una casella, poi torna a «Gioca».", "st_play": "<b>{lvl}</b> · {desc} · {n}/12 posati"}, "es": {"lv": ["Inicial", "Junior", "Pro", "Experto", "Maestro"], "lvd": ["8 piezas ya colocadas, faltan 4", "6 piezas ya colocadas, faltan 6", "3 piezas ya colocadas, faltan 9", "Coloca tú mismo las 12 piezas", "Las 12 piezas, bloqueadores muy ajustados"], "mode_play": "Jugar", "mode_edit": "Colocar bloqueadores", "rot": "⟳ Girar", "flip": "⇋ Voltear", "hint": "💡 Pista", "reset": "↺ Reiniciar", "newp": "Nuevo reto", "aria_help": "Instrucciones", "help_h": "Cómo se juega", "help": ["Coloca las 12 cadenas de bolas en el tablero sin dejar ninguna casilla libre.", "<b>Arrastra</b> una pieza de la bandeja al tablero.", "<b>Girar:</b> toca una pieza y luego <b>tócala otra vez</b>: cada toque la gira 90°. <b>Voltéala</b> con el botón ⇋. Funciona en la bandeja y en el tablero.", "¿Mal colocada? Arrastra la pieza de vuelta a la bandeja.", "Las piezas con puntos blancos forman parte del reto y se quedan en su sitio.", "<b>Colocar bloqueadores:</b> toca una casilla y el bloqueador de ese cuarto de color salta allí. Así creas tus propios retos."], "note": "Cada posición de los bloqueadores tiene solución: las 65.536 posibilidades se comprobaron por ordenador. ¿Atascado? La pista te ayuda.", "ok": "¡Vamos!", "rights": "Todos los derechos reservados", "win_h": "¡Conseguido! 🎉", "again": "Siguiente reto", "fixed": "Esta pieza forma parte del reto.", "picked": "Pieza <b>{p}</b> seleccionada: <b>tocar otra vez = girar</b>, ⇋ = voltear, arrastrar = colocar.", "first": "Primero toca una pieza.", "stuck": "Sin salida: al menos una pieza colocada está mal. Retira las últimas piezas que colocaste.", "hintmsg": "Pista: la casilla marcada pertenece a la pieza <b>{p}</b>. Las casillas punteadas muestran dónde va.", "best": "Mejor tiempo {lvl}: {t} min", "newbest": " ¡Nuevo récord!", "solved": "{lvl} resuelto en {t} min.", "st_edit": "<b>Colocar bloqueadores:</b> toca una casilla y vuelve a «Jugar».", "st_play": "<b>{lvl}</b> · {desc} · {n}/12 colocadas"}, "nl": {"lv": ["Starter", "Junior", "Pro", "Expert", "Meester"], "lvd": ["8 stukken liggen al, nog 4", "6 stukken liggen al, nog 6", "3 stukken liggen al, nog 9", "Leg alle 12 stukken zelf", "Alle 12 stukken, extra krappe blokkers"], "mode_play": "Spelen", "mode_edit": "Blokkers zetten", "rot": "⟳ Draaien", "flip": "⇋ Spiegelen", "hint": "💡 Tip", "reset": "↺ Opnieuw", "newp": "Nieuwe puzzel", "aria_help": "Uitleg", "help_h": "Zo werkt het", "help": ["Leg alle 12 balletjesketens zo op het bord dat er geen vakje vrij blijft.", "<b>Sleep</b> een stuk uit het bakje naar het bord.", "<b>Draaien:</b> tik een stuk aan en <b>tik het nog een keer aan</b> – elke tik draait het 90°. <b>Spiegel</b> het met de knop ⇋. Dat werkt in het bakje en op het bord.", "Verkeerd gelegd? Sleep het stuk gewoon terug naar het bakje.", "Stukken met witte stipjes horen bij de puzzel en blijven liggen.", "<b>Blokkers zetten:</b> tik een vakje aan en de blokker van dat gekleurde kwart springt erheen. Zo maak je je eigen puzzels."], "note": "Elke blokkerstand is oplosbaar: alle 65.536 mogelijkheden zijn met de computer gecontroleerd. Vast? De tip helpt.", "ok": "Aan de slag", "rights": "Alle rechten voorbehouden", "win_h": "Gelukt! 🎉", "again": "Volgende puzzel", "fixed": "Dit stuk hoort bij de puzzel.", "picked": "Stuk <b>{p}</b> gekozen: <b>nog een keer tikken = draaien</b>, ⇋ = spiegelen, slepen = leggen.", "first": "Tik eerst een stuk aan.", "stuck": "Zo lukt het niet: minstens één gelegd stuk ligt verkeerd. Haal de laatst gelegde stukken terug.", "hintmsg": "Tip: het gemarkeerde vakje hoort bij stuk <b>{p}</b>. De gestippelde vakjes laten zien waar het moet.", "best": "Beste tijd {lvl}: {t} min", "newbest": " Nieuwe beste tijd!", "solved": "{lvl} opgelost in {t} min.", "st_edit": "<b>Blokkers zetten:</b> tik een vakje aan en ga terug naar ‘Spelen’.", "st_play": "<b>{lvl}</b> · {desc} · {n}/12 gelegd"}, "pl": {"lv": ["Start", "Junior", "Pro", "Ekspert", "Mistrz"], "lvd": ["8 elementów już leży, brakuje 4", "6 elementów już leży, brakuje 6", "3 elementy już leżą, brakuje 9", "Ułóż samodzielnie wszystkie 12 elementów", "Wszystkie 12 elementów, wyjątkowo ciasne blokady"], "mode_play": "Graj", "mode_edit": "Ustaw blokady", "rot": "⟳ Obróć", "flip": "⇋ Odbij", "hint": "💡 Pomoc", "reset": "↺ Od nowa", "newp": "Nowe zadanie", "aria_help": "Instrukcja", "help_h": "Jak grać", "help": ["Ułóż wszystkie 12 łańcuszków kulek na planszy tak, aby żadne pole nie zostało puste.", "<b>Przeciągnij</b> element z pojemnika na planszę.", "<b>Obracanie:</b> dotknij elementu, a potem <b>dotknij go ponownie</b> – każde dotknięcie obraca go o 90°. <b>Odbij</b> go przyciskiem ⇋. Działa to w pojemniku i na planszy.", "Źle ułożony? Po prostu przeciągnij element z powrotem do pojemnika.", "Elementy z białymi kropkami należą do zadania i zostają na miejscu.", "<b>Ustaw blokady:</b> dotknij pola, a blokada z tej kolorowej ćwiartki przeskoczy tam. Tak tworzysz własne zadania."], "note": "Każde ustawienie blokad ma rozwiązanie: wszystkie 65 536 możliwości sprawdzono komputerowo. Utknąłeś? Pomoże podpowiedź.", "ok": "Zaczynamy", "rights": "Wszelkie prawa zastrzeżone", "win_h": "Udało się! 🎉", "again": "Następne zadanie", "fixed": "Ten element należy do zadania.", "picked": "Wybrano element <b>{p}</b>: <b>dotknij ponownie = obróć</b>, ⇋ = odbij, przeciągnij = połóż.", "first": "Najpierw dotknij elementu.", "stuck": "Tak się nie da: co najmniej jeden ułożony element leży źle. Cofnij ostatnio ułożone elementy.", "hintmsg": "Podpowiedź: zaznaczone pole należy do elementu <b>{p}</b>. Pola z przerywaną linią pokazują, gdzie pasuje.", "best": "Najlepszy czas {lvl}: {t} min", "newbest": " Nowy rekord!", "solved": "{lvl} rozwiązane w {t} min.", "st_edit": "<b>Ustaw blokady:</b> dotknij pola, a potem wróć do „Graj”.", "st_play": "<b>{lvl}</b> · {desc} · {n}/12 ułożonych"}, "sv": {"lv": ["Nybörjare", "Junior", "Proffs", "Expert", "Mästare"], "lvd": ["8 bitar ligger redan, 4 kvar", "6 bitar ligger redan, 6 kvar", "3 bitar ligger redan, 9 kvar", "Lägg alla 12 bitar själv", "Alla 12 bitar, extra trånga blockerare"], "mode_play": "Spela", "mode_edit": "Placera blockerare", "rot": "⟳ Vrid", "flip": "⇋ Spegla", "hint": "💡 Tips", "reset": "↺ Börja om", "newp": "Ny uppgift", "aria_help": "Instruktioner", "help_h": "Så spelar du", "help": ["Lägg alla 12 kulkedjor på brädet så att ingen ruta blir tom.", "<b>Dra</b> en bit från facket till brädet.", "<b>Vrida:</b> tryck på en bit och <b>tryck igen</b> – varje tryck vrider den 90°. <b>Spegla</b> den med knappen ⇋. Det fungerar i facket och på brädet.", "Fel plats? Dra bara tillbaka biten till facket.", "Bitar med vita prickar hör till uppgiften och ligger kvar.", "<b>Placera blockerare:</b> tryck på en ruta så hoppar blockeraren i den färgade fjärdedelen dit. Så skapar du egna uppgifter."], "note": "Varje blockerarposition går att lösa: alla 65 536 möjligheter har kontrollerats med dator. Fastnat? Tipset hjälper.", "ok": "Kör", "rights": "Alla rättigheter förbehållna", "win_h": "Klart! 🎉", "again": "Nästa uppgift", "fixed": "Den här biten hör till uppgiften.", "picked": "Bit <b>{p}</b> vald: <b>tryck igen = vrid</b>, ⇋ = spegla, dra = lägg.", "first": "Tryck först på en bit.", "stuck": "Återvändsgränd: minst en lagd bit ligger fel. Ta tillbaka de senast lagda bitarna.", "hintmsg": "Tips: den markerade rutan hör till bit <b>{p}</b>. De streckade rutorna visar var den ska ligga.", "best": "Bästa tid {lvl}: {t} min", "newbest": " Nytt rekord!", "solved": "{lvl} klart på {t} min.", "st_edit": "<b>Placera blockerare:</b> tryck på en ruta och gå sedan tillbaka till ”Spela”.", "st_play": "<b>{lvl}</b> · {desc} · {n}/12 lagda"}};
+const LANG_NAMES = {"de": "Deutsch", "en": "English", "fr": "Français", "it": "Italiano", "es": "Español", "nl": "Nederlands", "pl": "Polski", "sv": "Svenska"};
+function pickLang(){let l=null;try{l=localStorage.getItem("bbt_lang");}catch(e){}
+  if(l&&I18N[l])return l;
+  for(const c of (navigator.languages||[navigator.language||"de"])){const k=(c||"").slice(0,2).toLowerCase();if(I18N[k])return k;}
+  return "en";}
+let lang=pickLang();
+const tr=(k,v={})=>{let x=I18N[lang][k];for(const n in v)x=x.split("{"+n+"}").join(v[n]);return x;};
+const lvName=L=>I18N[lang].lv[LEVELS.indexOf(L)], lvDesc=L=>I18N[lang].lvd[LEVELS.indexOf(L)];
 // ---------- State ----------
 let level=LEVELS[1], mode="play";
 let blockers=[0,0,0,0];     // quadrant-local index
@@ -246,7 +256,7 @@ cv.addEventListener("pointerdown",e=>{const{x,y}=pos(e);if(won)return;
     placed.forEach((pl,p)=>{if(pl)pl.fixed=false;});hintCell=null;updateStatus();draw();return;}
   let p=-1,fromBoard=false,ox=0,oy=0;
   if(y<cell*8){const k=Math.floor(y/cell)*8+Math.floor(x/cell);placed.forEach((pl,i)=>{if(pl&&pl.cells.includes(k))p=i;});
-    if(p>=0){if(placed[p].fixed){flash("Dieses Teil gehört zur Aufgabe.");return;}fromBoard=true;}}
+    if(p>=0){if(placed[p].fixed){flash(tr("fixed"));return;}fromBoard=true;}}
   else{for(let i=0;i<12;i++){const s=traySlots[i];if(s&&!placed[i]&&x>=s.x&&x<s.x+s.w&&y>=s.y&&y<s.y+s.h)p=i;}}
   if(p<0)return;
   cv.setPointerCapture(e.pointerId);const wasSel=(selected===p);selected=p;hintCell=null;
@@ -270,10 +280,10 @@ cv.addEventListener("pointerup",e=>{if(!down)return;
   // plain tap (no drag): 2nd tap on the selected piece rotates it
   const d=down;down=null;
   if(d.wasSel){transformSelected("rot");}
-  else{updateStatus();draw();flash(`Teil <b>${NAMES[d.p]}</b> gewählt: <b>nochmal antippen = drehen</b>, ⇋ = spiegeln, ziehen = legen.`);}
+  else{updateStatus();draw();flash(tr("picked",{p:NAMES[d.p]}));}
 });
 cv.addEventListener("pointercancel",()=>{down=null;drag=null;draw();});
-function transformSelected(kind){if(selected<0){flash("Erst ein Teil antippen.");return;}
+function transformSelected(kind){if(selected<0){flash(tr("first"));return;}
   const p=selected,o=pieceOri[p];
   if(kind==="rot")o.rot=(o.rot+1)%4;else{o.flip=!o.flip;}
   if(placed[p]&&!placed[p].fixed){ // re-place on board around same anchor if possible
@@ -289,12 +299,12 @@ document.getElementById("flip").onclick=()=>transformSelected("flip");
 document.getElementById("hintb").onclick=()=>{
   if(won)return;const f=occupied(-1);const used=placed.map(Boolean);
   const r=solve(f,used,mulberry(Date.now()),1);
-  if(!r.first){flash("So geht es nicht weiter: Mindestens ein gelegtes Teil liegt falsch. Nimm zuletzt gelegte Teile zurück.");return;}
+  if(!r.first){flash(tr("stuck"));return;}
   // reveal one missing piece: the one covering the first empty cell
   let first=-1;for(let i=0;i<64;i++)if(!f[i]){first=i;break;}
   let p=r.first.findIndex(c=>c&&c.includes(first));
   hintCell=r.first[p];selected=p;
-  flash(`Tipp: Das markierte Feld gehört zu Teil <b>${NAMES[p]}</b>. Die gestrichelten Felder zeigen, wo es hin kann.`);draw();};
+  flash(tr("hintmsg",{p:NAMES[p]}));draw();};
 // ---------- Puzzle generation ----------
 function newPuzzle(keepBlockers){
   const rnd=mulberry((Math.random()*1e9)|0);
@@ -313,33 +323,48 @@ document.getElementById("newp").onclick=()=>newPuzzle(false);
 document.getElementById("again").onclick=()=>{document.getElementById("win").style.display="none";newPuzzle(false);};
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 function getBest(){try{return JSON.parse(localStorage.getItem("bbt_best")||"{}");}catch(e){return{};}}
-function showBest(){const b=getBest()[level.id];document.getElementById("best").textContent=b?`Bestzeit ${level.name}: ${fmt(b)} min`:"";}
+function showBest(){const b=getBest()[level.id];document.getElementById("best").textContent=b?tr("best",{lvl:lvName(level),t:fmt(b)}):"";}
 function checkWin(){if(placed.every(Boolean)){won=true;timerOn=false;
   const s=Math.round((Date.now()-t0)/1000);let rec="";
-  if(mode==="play"){const b=getBest();if(!b[level.id]||s<b[level.id]){b[level.id]=s;rec=" Neue Bestzeit!";try{localStorage.setItem("bbt_best",JSON.stringify(b));}catch(e){}}showBest();}
-  document.getElementById("wintext").textContent=`${level.name} gelöst in ${fmt(s)} min.${rec}`;
+  if(mode==="play"){const b=getBest();if(!b[level.id]||s<b[level.id]){b[level.id]=s;rec=tr("newbest");try{localStorage.setItem("bbt_best",JSON.stringify(b));}catch(e){}}showBest();}
+  document.getElementById("wintext").textContent=tr("solved",{lvl:lvName(level),t:fmt(s)})+rec;
   setTimeout(()=>document.getElementById("win").style.display="flex",250);}}
 let flashT=null;
 function flash(html){const st=document.getElementById("status");st.innerHTML=html;clearTimeout(flashT);flashT=setTimeout(updateStatus,4500);}
 function syncButtons(){const on=selected>=0&&!(placed[selected]&&placed[selected].fixed);
   document.getElementById("rot").disabled=!on;document.getElementById("flip").disabled=!on;}
 function updateStatus(){syncButtons();const n=placed.filter(Boolean).length;const st=document.getElementById("status");
-  st.innerHTML=mode==="edit"?"<b>Blocker setzen:</b> Feld antippen, dann zurück auf „Spielen“.":`<b>${level.name}</b> · ${level.desc} · ${n}/12 gelegt`;}
+  st.innerHTML=mode==="edit"?tr("st_edit"):tr("st_play",{lvl:lvName(level),desc:lvDesc(level),n});}
 // ---------- Levels & modes ----------
 const lv=document.getElementById("levels");
-LEVELS.forEach(L=>{const b=document.createElement("button");b.className="chip"+(L===level?" on":"");b.textContent=L.name;
+LEVELS.forEach(L=>{const b=document.createElement("button");b.className="chip"+(L===level?" on":"");b.textContent=lvName(L);
   b.onclick=()=>{level=L;[...lv.children].forEach(c=>c.classList.remove("on"));b.classList.add("on");newPuzzle(false);};lv.appendChild(b);});
 const mp=document.getElementById("modePlay"),me=document.getElementById("modeEdit");
 mp.onclick=()=>{if(mode==="play")return;mode="play";mp.classList.add("on");me.classList.remove("on");newPuzzle(true);};
 me.onclick=()=>{mode="edit";me.classList.add("on");mp.classList.remove("on");placed=new Array(12).fill(null);won=false;hintCell=null;selected=-1;updateStatus();draw();};
 setInterval(()=>{if(!timerOn)return;const s=Math.round((Date.now()-t0)/1000);document.getElementById("timer").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;},500);
 window.addEventListener("resize",layout);
+function applyLang(){
+  document.documentElement.lang=lang;const $=id=>document.getElementById(id);
+  $("modePlay").textContent=tr("mode_play");$("modeEdit").textContent=tr("mode_edit");
+  $("rot").textContent=tr("rot");$("flip").textContent=tr("flip");$("hintb").textContent=tr("hint");
+  $("reset").textContent=tr("reset");$("newp").textContent=tr("newp");$("helpb").setAttribute("aria-label",tr("aria_help"));
+  $("helph").textContent=tr("help_h");$("helpol").innerHTML=I18N[lang].help.map(x=>"<li>"+x+"</li>").join("");
+  $("helpnote").textContent=tr("note");$("helpok").textContent=tr("ok");$("rights").textContent=tr("rights");
+  $("winh").textContent=tr("win_h");$("again").textContent=tr("again");
+  [...lv.children].forEach((b,i)=>b.textContent=lvName(LEVELS[i]));
+  updateStatus();showBest();
+}
+const ls=document.getElementById("lang");
+ls.innerHTML=Object.keys(I18N).map(k=>`<option value="${k}" title="${LANG_NAMES[k]}">${k.toUpperCase()}</option>`).join("");
+ls.value=lang;
+ls.onchange=()=>{lang=ls.value;try{localStorage.setItem("bbt_lang",lang);}catch(e){}applyLang();layout();};
 const help=document.getElementById("help");
 document.getElementById("helpb").onclick=()=>help.style.display="flex";
 document.getElementById("helpok").onclick=()=>{help.style.display="none";try{localStorage.setItem("bbt_seen","1");}catch(e){}};
 let seen=false;try{seen=!!localStorage.getItem("bbt_seen");}catch(e){}
 if(!seen)help.style.display="flex";
-layout();newPuzzle(false);
+layout();newPuzzle(false);applyLang();
 </script>
 </body>
 </html>
